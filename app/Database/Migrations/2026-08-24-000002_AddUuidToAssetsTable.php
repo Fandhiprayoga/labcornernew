@@ -8,6 +8,12 @@ class AddUuidToAssetsTable extends Migration
 {
     public function up()
     {
+        // CreateAssetsTable already includes uuid on newer installations.
+        // Keep this migration compatible with databases created before that change.
+        if ($this->db->query("SHOW COLUMNS FROM `assets` LIKE 'uuid'")->getNumRows() > 0) {
+            return;
+        }
+
         $this->forge->addColumn('assets', [
             'uuid' => [
                 'type' => 'CHAR',
